@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gymkana</title>
+    <style>
+        /* ==========================================================================
+           1. VARIABLES DEL SISTEMA (TEMA SOBRIO Y ELEGANTE)
+           ========================================================================== */
+        :root {
+            /* Paleta de colores base (Slate/Gris azulado) */
+            --bg-body: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-surface-hover: #334155;
+            --bg-surface-active: #475569;
+            --bg-formula: #020617;
+            
+            /* Bordes y divisores */
+            --border-light: #334155;
+            --border-medium: #475569;
+            
+            /* Textos */
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            /* Acentos (Sobrios y apagados) */
+            --accent-math: #3b82f6; /* Azul clásico */
+            --accent-math-glow: rgba(59, 130, 246, 0.2);
+            --accent-physics: #10b981; /* Esmeralda suave */
+            --accent-physics-glow: rgba(16, 185, 129, 0.2);
+            --accent-warning: #f59e0b; /* Ámbar apagado */
+            
+            /* Tipografía */
+            --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --font-math: 'Cambria Math', 'Times New Roman', serif;
+            --font-mono: 'Fira Code', 'Courier New', Courier, monospace;
+            
+            /* Espaciados y Radios */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            
+            /* Transiciones */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* ==========================================================================
+           2. RESETEO BÁSICO Y TIPOGRAFÍA GLOBAL
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding-bottom: 5rem;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-primary);
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           3. ESTRUCTURA DE LA APLICACIÓN (LAYOUT)
+           ========================================================================== */
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .app-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            text-transform: lowercase;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--text-primary), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .app-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ==========================================================================
+           4. SISTEMA DE PESTAÑAS (TABS)
+           ========================================================================== */
+        .tabs-container {
+            display: flex;
+            background-color: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .tab-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-surface-hover);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background-color: var(--bg-surface-active);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .tab-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           5. COMPONENTES: ACORDEONES Y TARJETAS
+           ========================================================================== */
+        .topic-group {
+            margin-bottom: 2rem;
+        }
+
+        .topic-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .topic-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+        }
+
+        .math-icon-wrapper {
+            background-color: var(--accent-math-glow);
+            color: var(--accent-math);
+        }
+
+        .physics-icon-wrapper {
+            background-color: var(--accent-physics-glow);
+            color: var(--accent-physics);
+        }
+
+        .topic-title {
+            font-size: 1.5rem;
+        }
+
+        /* Acordeón Base */
+        .accordion {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: border-color var(--transition-normal);
+        }
+
+        .accordion:hover {
+            border-color: var(--border-medium);
+        }
+
+        .accordion-math {
+            border-left: 4px solid var(--accent-math);
+        }
+
+        .accordion-physics {
+            border-left: 4px solid var(--accent-physics);
+        }
+
+        .accordion-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+        }
+
+        .chevron {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: var(--text-secondary);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform var(--transition-normal);
+        }
+
+        .accordion.open .chevron {
+            transform: rotate(180deg);
+            stroke: var(--text-primary);
+        }
+
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0, 1, 0, 1);
+        }
+
+        .accordion.open .accordion-body {
+            max-height: 2000px;
+            transition: max-height 0.6s ease-in-out;
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            border-top: 1px solid transparent;
+        }
+
+        .accordion.open .accordion-content {
+            border-top-color: var(--border-light);
+            padding-top: 1.5rem;
+        }
+
+        /* ==========================================================================
+           6. ELEMENTOS DE ESTUDIO (FÓRMULAS, CONCEPTOS, PASOS)
+           ========================================================================== */
+        
+        /* Cajas de Concepto */
+        .concept-box {
+            display: flex;
+            gap: 1rem;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .concept-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+        }
+
+        .concept-text {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* Lista de Pasos */
+        .step-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-item {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.4rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .math-step::before { background-color: var(--accent-math); }
+        .physics-step::before { background-color: var(--accent-physics); }
+
+        .step-title {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Fórmulas Matemáticas (Renderizado sobrio) */
+        .formula-container {
+            background-color: var(--bg-formula);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin: 1rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        .formula-text {
+            font-family: var(--font-math);
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .formula-inline {
+            font-family: var(--font-math);
+            background-color: var(--bg-formula);
+            padding: 0.1rem 0.4rem;
+            border-radius: var(--radius-sm);
+            font-size: 1.1em;
+        }
+
+        /* Alertas y Advertencias */
+        .alert-box {
+            display: flex;
+            gap: 1rem;
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--accent-warning);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            margin: 2rem 0;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            fill: var(--accent-warning);
+        }
+
+        .alert-content p {
+            color: #d97706; /* Ámbar más oscuro para texto */
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* Mini Subsecciones dentro de Acordeones */
+        .sub-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--border-light);
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .sub-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1rem;
+            border-radius: 2px;
+            background-color: currentColor;
+        }
+
+        /* ==========================================================================
+           7. RESPONSIVE DESIGN (MÓVILES Y TABLETS)
+           ========================================================================== */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 1.5rem 1rem;
+            }
+            
+            .app-title {
+                font-size: 2rem;
+            }
+            
+            .tabs-container {
+                flex-direction: column;
+            }
+            
+            .accordion-header {
+                font-size: 1rem;
+                padding: 1rem;
+            }
+            
+            .accordion-content {
+                padding: 0 1rem 1rem 1rem;
+            }
+            
+            .formula-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1 class="app-title">gymkana</h1>
+            <p class="app-subtitle">Material de estudio sintetizado. Evaluación del 25%.</p>
+        </header>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="tabs-container">
+            <button class="tab-btn active" onclick="openTab('math', this)">
+                <!-- SVG Icono Matemáticas -->
+                <svg class="tab-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 19h20v2H2v-2zm18-6l-4.5-9h-3l-4.5 9h2.25l1.12-2.25h4.26L17.75 13H20zm-6.62-5.62L14.5 10.5h-2.25l1.13-3.12zM5.5 13v-2H2v2h3.5zm0-4V7H2v2h3.5z"/>
+                </svg>
+                Matemáticas
+            </button>
+            <button class="tab-btn" onclick="openTab('physics', this)">
+                <!-- SVG Icono Física -->
+                <svg class="tab-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11 2v4.26a8.005 8.005 0 0 0-4.74 4.74H2v2h4.26A8.005 8.005 0 0 0 11 17.74V22h2v-4.26a8.005 8.005 0 0 0 4.74-4.74H22v-2h-4.26A8.005 8.005 0 0 0 13 6.26V2h-2zm1 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/>
+                </svg>
+                Física
+            </button>
+        </nav>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main>
+            
+            <!-- ====================================================================
+                 SECCIÓN: MATEMÁTICAS
+                 ==================================================================== -->
+            <section id="math" class="tab-content active">
+                
+                <div class="topic-group">
+                    <div class="topic-header">
+                        <div class="topic-icon-wrapper math-icon-wrapper">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V9H8v3H6v2h2v3h2v-3h2v-2zm5 2h-4v-2h4v2zm0-4h-4V8h4v2z"/></svg>
+                        </div>
+                        <h2 class="topic-title">Geometría Analítica y Álgebra</h2>
+                    </div>
+
+                    <!-- Acordeón: Hipérbola -->
+                    <div class="accordion accordion-math">
+                        <button class="accordion-header" onclick="toggleAccordion(this)">
+                            1. La Hipérbola (Análisis de la Ecuación)
+                            <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                
+                                <div class="concept-box">
+                                    <svg class="concept-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    <p class="concept-text"><strong>Concepto Fundamental:</strong> Una hipérbola se asemeja visualmente a dos parábolas opuestas. La ecuación general nos proporciona los parámetros exactos (centro, vértices y focos) para trazarla en el plano cartesiano.</p>
+                                </div>
+
+                                <p><strong>Ecuación de estudio:</strong></p>
+                                <div class="formula-container">
+                                    <span class="formula-text">(x - 1)² / 5 &nbsp; - &nbsp; y² / 4 &nbsp; = &nbsp; 1</span>
+                                </div>
+
+                                <ul class="step-list">
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Paso 1: Identificación del Centro (h, k)</span>
+                                        <p>Se evalúan los términos dentro del binomio al cuadrado y se invierte su signo. En la ecuación, observamos <span class="formula-inline">(x - 1)</span> y para la ordenada, al estar la variable <span class="formula-inline">y</span> sin coeficiente que la reste, se asume <span class="formula-inline">(y - 0)</span>.</p>
+                                        <p><strong>Resultado:</strong> El centro C(h, k) se ubica en las coordenadas <strong>(1, 0)</strong>.</p>
+                                    </li>
+
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Paso 2: Medidas de los Ejes (a y b)</span>
+                                        <p>Los denominadores representan <span class="formula-inline">a²</span> y <span class="formula-inline">b²</span>. Para aislar los valores, aplicamos raíz cuadrada a ambos denominadores.</p>
+                                        <p><em>Nota sobre los apuntes:</em> En el cuaderno se aproximaron los valores usando la raíz de 4 y raíz de 3, tomando <span class="formula-inline">a = 2</span> y <span class="formula-inline">b = 1.73</span>.</p>
+                                        <p><strong>Definiciones teóricas:</strong><br>
+                                        - <strong>Eje Transversal (a):</strong> Distancia exacta desde el centro hasta el vértice principal de la curva.<br>
+                                        - <strong>Eje Conjugado (b):</strong> Magnitud de referencia que determina la amplitud geométrica de la hipérbola.</p>
+                                    </li>
+
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Paso 3: Cálculo de la Distancia Focal (c)</span>
+                                        <p>Los focos son los puntos de tensión. Su cálculo se deriva de una relación pitagórica fundamental para las hipérbolas:</p>
+                                        <div class="formula-container">
+                                            <span class="formula-text">c² = a² + b²</span>
+                                        </div>
+                                        <p>Sustituyendo y resolviendo la raíz, obtenemos la distancia focal: <strong>c = 2.64</strong>.</p>
+                                    </li>
+
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Paso 4: Determinación de las Asíntotas</span>
+                                        <p>Las asíntotas son rectas guía que la curva se aproxima al infinito sin intersectar jamás. Se modelan bajo la ecuación de la recta:</p>
+                                        <div class="formula-container">
+                                            <span class="formula-text">y - k = ± (b / a)(x - h)</span>
+                                        </div>
+                                        <p>Sustituye los valores de <em>h, k, a, b</em> obtenidos en los pasos anteriores para establecer las dos ecuaciones lineales.</p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón: Matrices -->
+                    <div class="accordion accordion-math">
+                        <button class="accordion-header" onclick="toggleAccordion(this)">
+                            2. Operaciones con Matrices
+                            <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                
+                                <div class="concept-box">
+                                    <svg class="concept-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    <p class="concept-text"><strong>Concepto Fundamental:</strong> Una matriz es un arreglo rectangular estructurado de escalares (números), organizados lógicamente en filas (eje horizontal) y columnas (eje vertical).</p>
+                                </div>
+
+                                <ul class="step-list">
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Regla de Conformidad (Dimensión)</span>
+                                        <p>La condición matemática estricta para la adición o sustracción de dos matrices es que ambas deben poseer el <strong>mismo orden o dimensión</strong>. Es decir, idéntico número de filas y de columnas.</p>
+                                    </li>
+                                    
+                                    <li class="step-item math-step">
+                                        <span class="step-title">Ejecución del Algoritmo</span>
+                                        <p>La operación se realiza componente a componente. Se toma el elemento <span class="formula-inline">A(ij)</span> de la primera matriz y se opera algebraica y posicionalmente con el elemento correspondiente <span class="formula-inline">B(ij)</span> de la segunda matriz, construyendo así la matriz resultante <span class="formula-inline">C(ij)</span>.</p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ====================================================================
+                 SECCIÓN: FÍSICA
+                 ==================================================================== -->
+            <section id="physics" class="tab-content">
+                
+                <div class="alert-box">
+                    <svg class="alert-icon" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    <div class="alert-content">
+                        <p><strong>Axioma Crítico de Evaluación:</strong> Sistema Internacional (S.I.)</p>
+                        <p>Previo a la inserción de datos en cualquier fórmula, es obligatorio unificar el sistema de unidades. Las longitudes deben operar en <strong>Metros (m)</strong>, el tiempo en <strong>Segundos (s)</strong> y la carga en <strong>Coulombs (C)</strong>.</p>
+                        <ul style="margin-top: 0.5rem; color: #d97706; padding-left: 1.5rem;">
+                            <li>Centímetros (cm) → Metros (÷ 100)</li>
+                            <li>MicroCoulombs (μC) → Coulombs (× 10⁻⁶)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="topic-group">
+                    <div class="topic-header">
+                        <div class="topic-icon-wrapper physics-icon-wrapper">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M11 20v-5.5H7.5L13 4v5.5h3.5L11 20z"/></svg>
+                        </div>
+                        <h2 class="topic-title">Electrodinámica y Electrostática</h2>
+                    </div>
+
+                    <!-- Acordeón: Resistencia -->
+                    <div class="accordion accordion-physics">
+                        <button class="accordion-header" onclick="toggleAccordion(this)">
+                            Tema 1: Resistencia y Corriente Eléctrica
+                            <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                
+                                <div class="concept-box">
+                                    <svg class="concept-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    <p class="concept-text"><strong>Analogía Hidrodinámica:</strong> El conductor equivale a una tubería. La <em>Intensidad (I)</em> representa el caudal de electrones, el <em>Voltaje (V)</em> es la presión de la bomba impulsora, y la <em>Resistencia (R)</em> la oposición estructural al flujo.</p>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo A: Cálculo Geométrico de la Resistencia</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Paso 1: Sección Transversal</span>
+                                            <p>Si el enunciado provee el radio (r) o diámetro (d), asuma conductividad cilíndrica. Calcule el área transversal:</p>
+                                            <div class="formula-container"><span class="formula-text">A = π · r²</span></div>
+                                        </li>
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Paso 2: Ecuación de Resistividad</span>
+                                            <p>Aplique el modelo matemático que vincula la naturaleza del material con sus dimensiones geométricas:</p>
+                                            <div class="formula-container"><span class="formula-text">R = ρ · (L / A)</span></div>
+                                            <p><em>(Resistencia = Resistividad del material multiplicada por el cociente entre la longitud y el área).</em></p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo B: Relación Fundamental (Ley de Ohm)</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Ecuación Base</span>
+                                            <div class="formula-container"><span class="formula-text">V = I · R</span></div>
+                                        </li>
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Despejes Algebraicos</span>
+                                            <p>- Para hallar la Corriente (I): <span class="formula-inline">I = V / R</span></p>
+                                            <p>- Para hallar la Resistencia (R): <span class="formula-inline">R = V / I</span></p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo C: Flujo de Carga en el Tiempo</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Definición de Amperaje</span>
+                                            <p>Si el sistema involucra transferencia de cargas (q) durante un lapso temporal (t):</p>
+                                            <div class="formula-container"><span class="formula-text">I = q / t</span></div>
+                                            <p>Para despejar la variable temporal, aplique transposición de términos: <span class="formula-inline">t = q / I</span>.</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón: Potencial -->
+                    <div class="accordion accordion-physics">
+                        <button class="accordion-header" onclick="toggleAccordion(this)">
+                            Tema 2: Potencial Eléctrico y Trabajo
+                            <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                
+                                <div class="concept-box">
+                                    <svg class="concept-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    <p class="concept-text"><strong>Concepto Fundamental:</strong> Determina la energía potencial por unidad de carga en un punto específico del espacio, generada por el campo eléctrico de una partícula fuente.</p>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo A: Potencial Escalar a Distancia (d)</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Fórmula del Campo Eléctrico</span>
+                                            <div class="formula-container"><span class="formula-text">V = k · (q / d)</span></div>
+                                            <p><strong>Constante de Coulomb (k):</strong> <span class="formula-inline">9 × 10⁹ N·m²/C²</span></p>
+                                            <p><em>Regla de signo:</em> Al ser una magnitud escalar, respete rigurosamente el signo de la carga fuente. Una carga negativa induce un potencial negativo.</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo B: Relación Trabajo-Energía</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Desplazamiento de Cargas</span>
+                                            <p>El esfuerzo mecánico/energético requerido para desplazar una partícula en un campo eléctrico se denomina Trabajo (W) y se cuantifica en Joules (J).</p>
+                                            <div class="formula-container"><span class="formula-text">V = W / q</span></div>
+                                            <p>Si la incógnita es la Energía invertida (Trabajo), el modelo se despeja como: <span class="formula-inline">W = V · q</span>.</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="sub-section">
+                                    <h3 class="sub-title" style="color: var(--accent-physics);">Tipo C: Aislamiento Espacial (Distancia)</h3>
+                                    <ul class="step-list">
+                                        <li class="step-item physics-step">
+                                            <span class="step-title">Despeje de Distancia</span>
+                                            <p>Cuando el Potencial (V) y la Carga (q) son valores conocidos, se manipula algebraicamente la ecuación de Coulomb original:</p>
+                                            <div class="formula-container"><span class="formula-text">d = k · (q / V)</span></div>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón: Conversiones -->
+                    <div class="accordion accordion-physics" style="border-left-color: var(--text-muted);">
+                        <button class="accordion-header" onclick="toggleAccordion(this)">
+                            Anexo: Factores de Prefijos del S.I.
+                            <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <ul class="step-list" style="margin-top: 1rem;">
+                                    <li class="step-item" style="padding-left: 0;">
+                                        <p>Para la resolución precisa de los ejercicios, memorice la escala de notación científica:</p>
+                                        <div style="background-color: var(--bg-formula); padding: 1rem; border-radius: var(--radius-md); font-family: var(--font-mono);">
+                                            Mili (m) &nbsp;= × 10⁻³<br>
+                                            Micro (μ) = × 10⁻⁶<br>
+                                            Nano (n) &nbsp;= × 10⁻⁹
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ====================================================================
+         8. LÓGICA DE INTERFAZ (JAVASCRIPT)
+         ==================================================================== -->
+    <script>
+        /**
+         * Función para alternar entre la vista de Matemáticas y Física.
+         * Aplica clases CSS para las animaciones y el estado activo.
+         */
+        function openTab(tabId, element) {
+            // 1. Ocultar todos los contenidos de pestañas
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 2. Remover el estado activo de todos los botones
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // 3. Activar el contenido y botón seleccionados
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        /**
+         * Función para expandir y contraer los acordeones de los temas.
+         * Calcula dinámicamente las alturas para transiciones fluidas.
+         */
+        function toggleAccordion(button) {
+            const accordion = button.parentElement;
+            
+            // Alternar estado propio
+            accordion.classList.toggle('open');
+            
+            // Opción de mejora de UX: Cerrar los demás acordeones al abrir uno nuevo
+            // Descomenta el siguiente bloque si prefieres ese comportamiento.
+            /*
+            if (accordion.classList.contains('open')) {
+                const allAccordions = document.querySelectorAll('.accordion');
+                allAccordions.forEach(acc => {
+                    if (acc !== accordion) acc.classList.remove('open');
+                });
+            }
+            */
+        }
+    </script>
+</body>
+</html>
